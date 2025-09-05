@@ -1,0 +1,39 @@
+# ProjectService API Testing File
+@ProjectService_HostAddress = http://localhost:5023
+
+### Get all projects
+GET {{ProjectService_HostAddress}}/api/project
+Accept: application/json
+
+### Get a specific project by ID
+GET {{ProjectService_HostAddress}}/api/project/1
+Accept: application/json
+
+### Get project with related tasks (Aggregator endpoint)
+GET {{ProjectService_HostAddress}}/api/project/1/with-tasks
+Accept: application/json
+
+### Create a new project
+POST {{ProjectService_HostAddress}}/api/project
+Content-Type: application/json
+
+{
+  "title": "Sample Project",
+  "description": "This is a sample project for testing",
+  "ownerName": "John Doe",
+  "progress": 10,
+  "startDate": "2024-01-01T00:00:00",
+  "finishDate": "2024-12-31T23:59:59"
+}
+
+### Update an existing project
+PUT {{ProjectService_HostAddress}}/api/project/1
+Content-Type: application/json
+
+{
+  "title": "Updated Project Title",
+  "progress": 50
+}
+
+### Delete a project
+DELETE {{ProjectService_HostAddress}}/api/project/1

@@ -1,0 +1,74 @@
+# Docker Compose for Management Board Microservices
+
+services:
+  # PostgreSQL for ProjectService
+  projectservice-db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: tsanak
+      POSTGRES_DB: projectservice_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - projectservice_data:/var/lib/postgresql/data
+
+  # PostgreSQL for TaskService
+  taskservice-db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: tsanak
+      POSTGRES_DB: taskservice_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - taskservice_data:/var/lib/postgresql/data
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  # ProjectService
+  projectservice:
+    build:
+      context: ./ProjectService/ProjectService
+      dockerfile: Dockerfile
+    ports:
+      - "5023:8080"
+    depends_on:
+      - projectservice-db
+      - rabbitmq
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=projectservice-db;Port=5432;Database=projectservice_db;Username=postgres;Password=tsanak
+      - RabbitMQ__Host=rabbitmq
+      - TaskService__BaseUrl=http://taskservice:8080
+
+  # TaskService
+  taskservice:
+    build:
+      context: ./TaskService/TaskService
+      dockerfile: Dockerfile
+    ports:
+      - "5036:8080"
+    depends_on:
+      - taskservice-db
+      - rabbitmq
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=taskservice-db;Port=5432;Database=taskservice_db;Username=postgres;Password=tsanak
+      - RabbitMQ__Host=rabbitmq
+
+volumes:
+  projectservice_data:
+  taskservice_data:
